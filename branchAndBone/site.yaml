@@ -5,3 +5,4 @@ tabs:                       # one tab each, in this order; the first is index.ht
   - backstory.yaml
 background:                 # deep-dive pages: no tab, reached from a scene's `more:` link
   - text/oec-furtherDiscussion.html     # a bare text file is a whole page; a .yaml here gives full control
+  - text/bike-furtherDiscussion.html    # a bare text file is a whole page; a .yaml here gives full control

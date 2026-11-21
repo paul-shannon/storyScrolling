@@ -64,3 +64,26 @@ document.querySelector('.tabs .back')?.addEventListener('click', e => {
     if (history.length > 1 && new URL(document.referrer).origin === location.origin) { e.preventDefault(); history.back(); }
   } catch (err) { /* no usable referrer: follow the link */ }
 });
+
+// Ken Burns: slow zoom toward a point of the photo while it is on screen (see img.kb in story.css).
+// The point is given in % of the photo, but transform-origin works on the <img> box, which can be larger than the
+// photo (margins, with fit: contain) or smaller (cropped, with cover), so work out where the photo really is.
+document.querySelectorAll('img.kb').forEach(img => {
+  const raw = JSON.parse(img.dataset.kb || '{}'), cfg = typeof raw === 'object' ? raw : {};
+  const {x = 50, y = 50} = cfg;
+  if (cfg.zoom) img.style.setProperty('--kb-zoom', cfg.zoom);
+  if (cfg.seconds) img.style.setProperty('--kb-s', cfg.seconds + 's');
+  const aim = () => {
+    if (!img.naturalWidth) return;
+    const bw = img.clientWidth, bh = img.clientHeight, nw = img.naturalWidth, nh = img.naturalHeight;
+    const fit = img.classList.contains('fit-contain') ? Math.min : Math.max;
+    const s = fit(bw / nw, bh / nh), pw = nw * s, ph = nh * s;              // the photo as drawn
+    img.style.setProperty('--kb-ox', ((bw - pw) / 2 + pw * x / 100) + 'px');
+    img.style.setProperty('--kb-oy', ((bh - ph) / 2 + ph * y / 100) + 'px');
+  };
+  img.addEventListener('load', aim);
+  new ResizeObserver(aim).observe(img);
+  aim();
+  // watch the frame, not the photo: the photo outgrows the screen as it zooms, which would look like leaving it
+  if (!reduce) new IntersectionObserver(([e]) => img.classList.toggle('kb-play', e.isIntersecting), {threshold: .6}).observe(img.parentElement);
+});

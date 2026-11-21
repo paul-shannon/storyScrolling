@@ -25,6 +25,7 @@ scenes:
 
   - layout: reading
     id: onTheBike
+    more: {page: bike-furtherDiscussion, label: "Further discussion"}
     steps:
       - text: text/onTheBike.html
 
@@ -33,14 +34,18 @@ scenes:
     id: firstForest
     lead: 90      # photo alone on screen for ~90vh of scrolling before the text arrives
     trail: 70     # photo alone again after the text passes    fallback: "linear-gradient(180deg, #1b2a3a, #0f1a14)"
-    media: {img: media/missouri-forest-with-small-stream.webp, alt: "Kansas forest"}   # drop your own photo here
+    media:
+      img: media/missouri-forest-with-small-stream.webp
+      alt: "Kansas forest"
+      fit: contain                     # the whole photo, with margins left and right (the default, cover, fills the screen and crops)
+      kenburns: {x: 50, y: 75, zoom: 2, seconds: 5}   # slow zoom toward 50% across, 65% down the photo
     steps:
       - text: text/intro-kansas.html
 
-  - layout: reading
-    id: livingInTwoWorlds
-    steps:
-      - text: text/livingInTwoWorlds.html
+#  - layout: reading
+#    id: livingInTwoWorlds
+#    steps:
+#      - text: text/livingInTwoWorlds2.html
 
 
 
@@ -90,6 +95,18 @@ scenes:
 #      - text: text/mitochondria.md
 #        note: Nick Lane, Transformer - The Deep Chemistry of Life and Death, p. 66.
 #
+  - layout: overlay
+    id: cla
+    media:
+      ngl:
+        structure: stage/pdb/cla-no-tail.pdb
+        background: "#f6f3ea"
+        components:
+          - {name: CLA.348, selection: "[CLA] AND 348 AND :A", representation: ball+stick, colorScheme: element, visible: true}
+    steps:
+      - text: text/cla-no-tail.html
+        view: {only: [CLA.348], center: ":A", spin: true}
+
   - layout: overlay
     id: oec
     more: {page: oec-furtherDiscussion, label: "Further discussion"}
