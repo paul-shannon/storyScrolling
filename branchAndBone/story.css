@@ -126,3 +126,25 @@ html.js .card.is-active { opacity: 1; }
 .lede > * { max-width: var(--measure); margin: 0 auto; }
 .lede .label { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; opacity: .6; margin-bottom: .3rem; }
 .lede p:last-child { font-size: 1.3rem; line-height: 1.4; font-style: italic; margin-top: 0; }
+
+/* energy-level diagram over a pinned stage (energy-levels.js): states are classes on the <svg> */
+.ngl-stage { position: relative; }
+.levels { position: absolute; right: 3%; top: 50%; transform: translateY(-50%); width: clamp(100px, 20%, 170px); pointer-events: none; z-index: 3; }
+.levels svg { display: block; width: 100%; height: auto; color: var(--text); transition: opacity .6s; overflow: visible; }
+.levels svg.is-off { opacity: 0; }
+.levels .lv-axis { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
+.levels .lv-level { stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.levels .lv-label { fill: currentColor; font: 11px/1 system-ui, sans-serif; letter-spacing: .04em; opacity: .75; }
+.levels .lv-dot { fill: #f5a623; stroke: #b36b00; stroke-width: 1.5; transition: transform 1.2s ease-in-out; filter: drop-shadow(0 0 5px rgba(255, 190, 40, .8)); }
+.levels .is-excited .lv-dot, .levels svg.is-excited .lv-dot { transform: translateY(-143px); }
+.levels svg.is-relaxed .lv-dot { transition: transform .9s cubic-bezier(.5, 0, 1, .6); }
+.levels .lv-photon, .levels .lv-heat path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.levels .lv-photon { stroke: #e6b800; stroke-width: 3; opacity: 0; }
+.levels svg.is-excited .lv-photon { animation: lv-photon 1.4s ease-out both; }
+.levels .lv-heat path { stroke: #d9480f; stroke-width: 2.5; opacity: 0; }
+.levels svg.is-relaxed .lv-heat path { animation: lv-heat 2.4s ease-out both; }
+.levels svg.is-relaxed .lv-heat path:nth-child(2) { animation-delay: .25s; }
+.levels svg.is-relaxed .lv-heat path:nth-child(3) { animation-delay: .5s; }
+@keyframes lv-photon { 0% { opacity: 0; transform: translateX(-24px); } 35% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes lv-heat { 0% { opacity: 0; transform: translate(0, 6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, -16px); } }
+@media (max-width: 800px) { .levels { top: 8%; transform: none; width: clamp(80px, 24%, 120px); } }

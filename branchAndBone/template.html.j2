@@ -60,8 +60,10 @@
 {% endfor %}
 </main>
 {% if uses_ngl %}<script src="https://cdn.jsdelivr.net/npm/ngl@2.4.0/dist/ngl.js"></script>
-{% endif %}{% if uses_stage %}<script src="ngl-scene.js"></script>
+{% endif %}{% if uses_stage %}<script src="energy-levels.js"></script>
+<script src="ngl-scene.js"></script>
 {% if uses_etc %}<script src="etc-scene.js"></script>
+{% endif %}{% if uses_parts %}<script src="parts-scene.js"></script>
 {% endif %}{% if uses_tableau %}<script src="tableau-scene.js"></script>
 {% endif %}{% endif %}<script src="story.js"></script>
 </body>

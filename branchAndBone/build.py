@@ -91,9 +91,10 @@ def load(yaml_file, root, first, background=False):
             s['html'] = text_of(s['text'])
     kinds = [(m['ngl'].get('kind') or 'molecule') for sc in story['scenes'] for m in sc['medias'] if m.get('ngl')]
     story['uses_stage'] = bool(kinds)                                  # any pinned stage at all
-    story['uses_ngl'] = any(k in ('molecule', 'etc') for k in kinds)   # only these need the NGL library itself
+    story['uses_ngl'] = any(k in ('molecule', 'etc', 'parts') for k in kinds)   # only these need the NGL library itself
     story['uses_etc'] = 'etc' in kinds
     story['uses_tableau'] = 'tableau' in kinds
+    story['uses_parts'] = 'parts' in kinds
     return story
 
 def read_site(args):

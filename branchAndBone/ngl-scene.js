@@ -19,8 +19,10 @@ class NglScene {
       this.comp = comp;
       comp.autoView();
       for (const c of components) {
-        this.reps[c.name] = comp.addRepresentation(c.representation, {
-          sele: c.selection, name: c.name, colorScheme: c.colorScheme, visible: c.visible !== false});
+        const params = {sele: c.selection, name: c.name, colorScheme: c.colorScheme, visible: c.visible !== false};
+        if (c.color) { params.colorScheme = 'uniform'; params.colorValue = c.color; }     // color: "#ffee22" for one flat color
+        Object.assign(params, c.params);                                                  // params: {radiusScale: .8, opacity: .6}, any NGL representation parameter
+        this.reps[c.name] = comp.addRepresentation(c.representation, params);
       }
       return this;
     }).catch(err => {
@@ -38,16 +40,25 @@ class NglScene {
   spin(on) { this.stage.setSpin(on); }
   hideAll() { this.setVisible(Object.keys(this.reps), false); }
 
-  // view: {only: [names] | show: [names], hide: [names], center: 'selection', fit: true, spin: bool}
+  // view: {only: [names] | show: [names], hide: [names], center: 'selection', fit: true, spin: bool,
+  //        rotate: [x, y, z] degrees, levels: ground | excited | relaxed}
   apply(view = {}, instant = false) {
     return this.ready.then(() => {
       const ms = instant ? 0 : 1500;
       if (view.only) { this.hideAll(); this.setVisible(view.only, true); }
       if (view.hide) this.setVisible(view.hide, false);
       if (view.show) this.setVisible(view.show, true);
+      if (view.rotate) {                       // degrees about x, y, z, from a camera that looks straight at the molecule
+        this.stage.animationControls.rotate(new NGL.Quaternion(), ms);     // undo any spin or dragging first
+        this.comp.setRotation(view.rotate.map(d => d * Math.PI / 180));
+      }
       if (view.center) this.center(view.center, ms);
       else if (view.fit) this.fit(ms);
       if ('spin' in view) this.spin(instant ? false : !!view.spin);
+      if (view.levels || this.energy) {                       // the energy-level diagram (energy-levels.js); absent = hidden
+        this.energy = this.energy || new EnergyLevels(this.el);
+        this.energy.set(view.levels || 'off');
+      }
     });
   }
 }

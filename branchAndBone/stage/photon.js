@@ -20,7 +20,7 @@ export class Photon extends Molecule {
     console.log("this.component: ")
     console.log(this.component)
     this.component.addRepresentation("spaceFill",
-                                     {color: "red", radiusScale: 2});
+                                     {color: "yellow", radiusScale: 0.8});
     }
 
    afterLoad() {

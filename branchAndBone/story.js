@@ -7,7 +7,8 @@ function nglFor(el) {
   if (el._ngl) return el._ngl;
   const cfg = JSON.parse(el.dataset.ngl);                       // kind: etc -> the electron-transport-chain scene
   // (a top-level class is not a window property, so ask with typeof) anything else is a molecule
-  const scenes = {etc: typeof EtcScene !== 'undefined' && EtcScene, tableau: typeof TableauScene !== 'undefined' && TableauScene};
+  const scenes = {etc: typeof EtcScene !== 'undefined' && EtcScene, tableau: typeof TableauScene !== 'undefined' && TableauScene,
+                  parts: typeof PartsScene !== 'undefined' && PartsScene};
   return el._ngl = new (scenes[cfg.kind] || NglScene)(el, cfg);
 }
 const stacked = matchMedia('(max-width: 1099px)');   // narrow screens: molecule on top, cards scroll beneath it
