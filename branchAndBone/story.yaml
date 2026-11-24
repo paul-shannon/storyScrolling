@@ -7,7 +7,7 @@ scenes:
     id: title
     heading: Branch and Bone
     subheading: |-
-         Lessons from a small forest (and places nearby)
+         Lessons from a small forest
     media:
       - video: media/peninsula-drone-loop.mp4
         controls: false
@@ -32,7 +32,7 @@ scenes:
 
   - layout: overlay
     id: firstForest
-    lead: 70      # photo alone on screen for ~90vh of scrolling before the text arrives
+    lead: 30      # photo alone on screen for ~90vh of scrolling before the text arrives
     trail: 70     # photo alone again after the text passes    fallback: "linear-gradient(180deg, #1b2a3a, #0f1a14)"
     media:
       img: media/missouri-forest-with-small-stream.webp
@@ -42,11 +42,10 @@ scenes:
     steps:
       - text: text/kansas-forest-green-world.html
 
-#  - layout: reading
-#    id: livingInTwoWorlds
-#    steps:
-#      - text: text/livingInTwoWorlds2.html
-
+  - layout: reading
+    id: livingInTwoWorlds
+    steps:
+      - text: text/livingInTwoWorlds3.html
 
 
   - layout: overlay
