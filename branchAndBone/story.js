@@ -22,13 +22,13 @@ function makeStepObserver(rootMargin) {
   }), {rootMargin});
 }
 const stepObserver = makeStepObserver('-35% 0px -35% 0px');
-document.querySelectorAll('.scene:not(.has-ngl) .step').forEach(el => stepObserver.observe(el));
+document.querySelectorAll('.scene:not(.has-ngl):not(.stepper) .step').forEach(el => stepObserver.observe(el));
 
 // Scenes with a molecule. When stacked, the active band starts just below the pinned molecule,
 // so a card sliding up beneath it stops counting as the current one.
 let nglStepObserver;
 function watchNglSteps() {
-  const steps = document.querySelectorAll('.has-ngl .step');
+  const steps = document.querySelectorAll('.has-ngl:not(.stepper) .step');
   if (!steps.length) return;
   nglStepObserver?.disconnect();
   const top = stacked.matches ? Math.round(innerHeight * 0.5) + 40 : Math.round(innerHeight * 0.35);
@@ -40,6 +40,33 @@ watchNglSteps();
 stacked.addEventListener('change', watchNglSteps);
 let resizeTimer;
 addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(watchNglSteps, 200); });
+// Scenes with `mode: stepper`: Back / Next buttons (and the arrow keys) step through the cards; scrolling does not
+document.querySelectorAll('.scene.stepper').forEach(sec => {
+  const cards = [...sec.querySelectorAll('.step')], dots = [...sec.querySelectorAll('.controls .dot')];
+  const prev = sec.querySelector('.controls .prev'), next = sec.querySelector('.controls .next');
+  const stageEl = sec.querySelector('.ngl-stage');
+  let at = 0;
+  function show(n, push = true) {
+    at = Math.max(0, Math.min(cards.length - 1, n));
+    cards.forEach((c, k) => c.classList.toggle('is-active', k === at));
+    dots.forEach((d, k) => { d.classList.toggle('on', k === at); k === at ? d.setAttribute('aria-current', 'step') : d.removeAttribute('aria-current'); });
+    prev.disabled = at === 0;
+    next.disabled = at === cards.length - 1;
+    const view = cards[at].dataset.view;
+    if (push && view && stageEl && typeof NglScene !== 'undefined') nglFor(stageEl).apply(JSON.parse(view), reduce);
+  }
+  show(0, false);
+  prev.addEventListener('click', () => show(at - 1));
+  next.addEventListener('click', () => show(at + 1));
+  dots.forEach((d, k) => d.addEventListener('click', () => show(k)));
+  sec.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') show(at + 1); else if (e.key === 'ArrowLeft') show(at - 1); else return;
+    e.preventDefault();
+  });
+  // the first step is shown when the scene is near the screen (the stage is built then too)
+  new IntersectionObserver((es, obs) => { if (es.some(e => e.isIntersecting)) { show(at); obs.disconnect(); } },
+                           {rootMargin: '50% 0px'}).observe(sec);
+});
 const stageObserver = new IntersectionObserver((entries, obs) => entries.forEach(e => {
   if (e.isIntersecting) { nglFor(e.target); obs.unobserve(e.target); }
 }), {rootMargin: '100% 0px'});

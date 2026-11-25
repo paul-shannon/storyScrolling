@@ -45,7 +45,7 @@ scenes:
   - layout: reading
     id: livingInTwoWorlds
     steps:
-      - text: text/livingInTwoWorlds3.html
+      - text: text/commonSense.html
 
 
   - layout: overlay
@@ -120,6 +120,7 @@ scenes:
   # The same story with a photon (stage/photon.js) that flies in, using the molecule classes (parts-scene.js).
   - layout: overlay
     id: claLight
+    mode: stepper     # Back / Next buttons instead of scrolling through the steps
     media:
       alt: "Chlorophyll a absorbs a photon: an electron rises to a higher energy level, then the energy is lost as heat"
       ngl:
@@ -150,6 +151,7 @@ scenes:
   # (see tableau-scene.js: x, y, w are % of the stage; each card's view says where the light is)
   - layout: overlay
     id: daylight
+    mode: stepper     # Back / Next buttons instead of scrolling through the steps
     media:
       alt: "Animated picture: a bit of daylight is thrown from Mink to Raven and back to Mink, carried in a canoe to the longhouse"
       tableau:
@@ -180,6 +182,7 @@ scenes:
     media:
       alt: "Animated 3D model of the electron transport chain, from a photon striking chlorophyll to Photosystem I"
       ngl: {kind: etc, background: "#f6f3ea"}
+    mode: stepper     # Back / Next buttons instead of scrolling through the steps
     steps:
       - {text: text/etc-0.html, view: {step: 0}}
       - {text: text/etc-1.html, view: {step: 1}}
@@ -191,11 +194,12 @@ scenes:
 
 
   - layout: overlay
-    id: oec
-    more: {page: oec-furtherDiscussion, label: "Further discussion"}
+    id: ps2
+    mode: stepper     # Back / Next buttons instead of scrolling through the steps
+    more: {page: ps2-furtherDiscussion, label: "Further discussion"}
     media:
       ngl:
-        structure: rcsb://1S5L              # or a URL / local path to a .pdb or .cif file
+        structure: stage/pdb/1s5l.pdb   # rcsb://1S5L              # or a URL / local path to a .pdb or .cif file
         background: "#f6f3ea"
         components:
           - {name: A.cartoon,     selection: ":A",          representation: cartoon,    colorScheme: residueIndex, visible: true}
@@ -208,14 +212,14 @@ scenes:
           - {name: CLA.352, selection: "[CLA] AND 352 AND :A", representation: ball+stick, colorScheme: element, visible: true}
         alt: "Interactive 3D model of Photosystem II (PDB 1S5L), with the oxygen-evolving complex at its edge"
     steps:
-      - text: text/oec-0.html
+      - text: text/ps2-0.html
         view: {only: [A.cartoon, OEC.spacefill, CLA.348, CLA.349, CLA.350, CLA.352], center: ":A", spin: true}
-#      - text: text/oec-1.html
-#        view: {only: [OEC.spacefill], center: "OEC AND :A", spin: true}
-#      - text: text/oec-2.html
-#        view: {only: [OEC.line], center: "OEC AND :A", spin: true}
-#      - text: text/oec-3.html
-#        view: {only: [A.cartoon, OEC.line, CLA.348, CLA.349, CLA.350, CLA.352], center: ":A", spin: true}
+      - text: text/ps2-1.html
+        view: {only: [OEC.spacefill], center: "OEC AND :A", spin: true}
+      - text: text/ps2-2.html
+        view: {only: [OEC.line], center: "OEC AND :A", spin: true}
+      - text: text/ps2-3.html
+        view: {only: [A.cartoon, OEC.line, CLA.348, CLA.349, CLA.350, CLA.352], center: ":A", spin: true}
 
   - layout: split
     id: big-trees

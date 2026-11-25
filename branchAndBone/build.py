@@ -87,6 +87,7 @@ def load(yaml_file, root, first, background=False):
                     if exists(m[key]): m['ok'] = True
                     else: print(f'  MISSING media: {m[key]} ({path.name}, scene "{sc["id"]}" uses its fallback background)')
         sc['has_ngl'] = any(m.get('ngl') for m in sc['medias'])
+        sc['stepper'] = sc.get('mode') == 'stepper' and sc.get('layout') == 'overlay'   # mode: stepper -> Back / Next buttons instead of scrolling
         for s in sc.get('steps') or []:
             s['html'] = text_of(s['text'])
     kinds = [(m['ngl'].get('kind') or 'molecule') for sc in story['scenes'] for m in sc['medias'] if m.get('ngl')]

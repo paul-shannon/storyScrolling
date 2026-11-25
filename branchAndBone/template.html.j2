@@ -31,12 +31,19 @@
   <div class="full-text"><h1>{{ sc.heading|br }}</h1>{% if sc.subheading %}<p>{{ sc.subheading|br }}</p>{% endif %}{{ more_html(sc) }}</div>
 </section>
 {%- elif sc.layout == 'overlay' %}
-<section class="scene overlay{% if sc.has_ngl %} has-ngl{% endif %}" id="{{ sc.id }}" style="{{ sc.style }}">
+<section class="scene overlay{% if sc.has_ngl %} has-ngl{% endif %}{% if sc.stepper %} stepper{% endif %}" id="{{ sc.id }}" style="{{ sc.style }}">
   <div class="pin-media">{% for m in sc.medias %}{{ media_html(m) }}{% endfor %}</div>
   <div class="steps">
     {%- for s in sc.steps %}
     <article class="step card"{% if s.view %} data-view='{{ s.view|tojson }}'{% endif %}>{{ s.html|safe }}{% if s.note %}<p class="note">{{ s.note|br }}</p>{% endif %}{% if loop.last %}{{ more_html(sc) }}{% endif %}</article>
     {%- endfor %}
+    {%- if sc.stepper %}
+    <div class="controls" role="group" aria-label="Steps of this animation">
+      <button type="button" class="prev" aria-label="Previous step">&#8249; Back</button>
+      <span class="dots">{% for s in sc.steps %}<button type="button" class="dot" aria-label="Step {{ loop.index }} of {{ sc.steps|length }}"></button>{% endfor %}</span>
+      <button type="button" class="next" aria-label="Next step">Next &#8250;</button>
+    </div>
+    {%- endif %}
   </div>
 </section>
 {%- elif sc.layout == 'split' %}
