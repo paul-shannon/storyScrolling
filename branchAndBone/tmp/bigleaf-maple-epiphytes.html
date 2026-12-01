@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bigleaf Maple — Pipe-Model, Cladoptosis &amp; Epiphytes</title>
+<style>
+  :root {
+    --bg: #f6f4ee;
+    --ink: #22201c;
+    --muted: #6c675d;
+    --accent: #3d5a3c;
+    --moss: #5a7a42;
+    --fern: #3e6b35;
+    --panel: rgba(255, 253, 248, 0.92);
+    --border: #dcd6c8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+  header {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    background: var(--panel);
+    z-index: 10;
+    flex-wrap: wrap;
+  }
+  h1 { font-size: 0.98rem; font-weight: 600; }
+  .subtitle { font-size: 0.78rem; color: var(--muted); }
+  .controls { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  button {
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    padding: 6px 13px;
+    border-radius: 5px;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  button.secondary { background: transparent; color: var(--ink); border: 1px solid var(--border); }
+  button:hover { opacity: 0.85; }
+  label { font-size: 0.78rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  input[type="range"] { width: 85px; accent-color: var(--accent); }
+  canvas { flex: 1; width: 100%; display: block; }
+  .legend {
+    position: fixed;
+    bottom: 14px;
+    left: 18px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    pointer-events: none;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1><em>Acer macrophyllum</em> — Pipe-Model, Cladoptosis &amp; Epiphyte Mats</h1>
+    <div class="subtitle">Area-preserving thickening, canopy gap foraging, self-pruning &amp; moss/licorice fern colonization</div>
+  </div>
+  <div class="controls">
+    <label>Canopy Gap <input type="range" id="gapPosition" min="0.15" max="0.85" step="0.05" value="0.58" /></label>
+    <label>Self-Pruning <input type="range" id="pruneRate" min="0.2" max="1.0" step="0.05" value="0.65" /></label>
+    <label>Moisture / Epiphytes <input type="range" id="epiphyteRate" min="0.0" max="1.0" step="0.05" value="0.75" /></label>
+    <label><input type="checkbox" id="showLeaves" checked /> Leaves</label>
+    <label><input type="checkbox" id="showEpiphytes" checked /> Moss &amp; Ferns</label>
+    <label><input type="checkbox" id="showCanopy" checked /> Canopy Shade</label>
+    <button id="pauseBtn" class="secondary">Pause</button>
+    <button id="regrowBtn">Regrow Tree</button>
+  </div>
+</header>
+<canvas id="canvas"></canvas>
+<div class="legend">
+  <span><i class="dot" style="background:#22201c"></i> Living Scaffold</span>
+  <span><i class="dot" style="background:#9e5b36"></i> Cladoptosis Shed</span>
+  <span><i class="dot" style="background:#5a7a42"></i> Epiphytic Moss Mat</span>
+  <span><i class="dot" style="background:#3e6b35"></i> Licorice Fern (<em>Polypodium glycyrrhiza</em>)</span>
+</div>
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const gapInput = document.getElementById('gapPosition');
+const pruneInput = document.getElementById('pruneRate');
+const epiphyteInput = document.getElementById('epiphyteRate');
+const showLeavesInput = document.getElementById('showLeaves');
+const showEpiphytesInput = document.getElementById('showEpiphytes');
+const showCanopyInput = document.getElementById('showCanopy');
+const pauseBtn = document.getElementById('pauseBtn');
+const regrowBtn = document.getElementById('regrowBtn');
+
+let width, height, branches = [], shedTwigs = [], paused = false, simTick = 0;
+const GRID_COLS = 64, GRID_ROWS = 48;
+const lightGrid = new Float32Array(GRID_COLS * GRID_ROWS);
+const MAX_GENERATION = 7, UNIT_PIPE_RADIUS = 0.85;
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  width = canvas.clientWidth;
+  height = canvas.clientHeight;
+  canvas.width = width * dpr;
+  canvas.height = height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', () => { resize(); initTree(); });
+
+function updateLightField() {
+  const gapCenter = parseFloat(gapInput.value), gapWidth = 0.22;
+  for (let r = 0; r < GRID_ROWS; r++) {
+    const normY = r / GRID_ROWS;
+    for (let c = 0; c < GRID_COLS; c++) {
+      const dist = Math.abs(c / GRID_COLS - gapCenter);
+      const gapLight = Math.exp(-(dist * dist) / (2 * gapWidth * gapWidth));
+      lightGrid[r * GRID_COLS + c] = (0.22 + 0.78 * gapLight) * (1 - normY * 0.28);
+    }
+  }
+  for (let i = 0; i < branches.length; i++) {
+    const b = branches[i];
+    if (b.dead || !b.hasFoliage) continue;
+    const col = Math.floor((b.endX / width) * GRID_COLS);
+    const row = Math.floor((b.endY / height) * GRID_ROWS);
+    if (col >= 0 && col < GRID_COLS && row >= 0 && row < GRID_ROWS) {
+      for (let dr = 1; dr <= 10; dr++) {
+        const sr = row + dr;
+        if (sr >= GRID_ROWS) break;
+        const spread = Math.floor(dr * 0.35);
+        for (let dc = -spread; dc <= spread; dc++) {
+          const sc = col + dc;
+          if (sc >= 0 && sc < GRID_COLS) lightGrid[sr * GRID_COLS + sc] *= 0.88;
+        }
+      }
+    }
+  }
+}
+
+function sampleLight(x, y) {
+  const col = Math.max(0, Math.min(GRID_COLS - 1, Math.floor((x / width) * GRID_COLS)));
+  const row = Math.max(0, Math.min(GRID_ROWS - 1, Math.floor((y / height) * GRID_ROWS)));
+  return lightGrid[row * GRID_COLS + col];
+}
+
+function sampleLightGradient(x, y) {
+  const s = 28;
+  return {
+    dx: sampleLight(x + s, y) - sampleLight(x - s, y),
+    dy: sampleLight(x, y - s) - sampleLight(x, y)
+  };
+}
+
+class Branch {
+  constructor(x, y, angle, targetLength, gen, parent = null, isLeader = false) {
+    this.x = x; this.y = y; this.angle = angle;
+    this.targetLength = targetLength; this.gen = gen;
+    this.parent = parent; this.isLeader = isLeader;
+    this.points = [{ x, y }];
+    this.children = [];
+    this.currentLength = 0;
+    this.completed = false; this.spawned = false;
+    this.carbonBalance = 1.0; this.senescing = false;
+    this.senescenceProgress = 0; this.dead = false; this.hasFoliage = false;
+    this.radius = UNIT_PIPE_RADIUS; this.tipRadius = UNIT_PIPE_RADIUS * 0.75;
+    this.wobblePhase = Math.random() * Math.PI * 2;
+    this.growthSpeed = isLeader ? 2.1 : Math.max(0.85, 1.85 - gen * 0.14);
+
+    // Epiphyte state: moss mats and licorice ferns colonize older, broader horizontal limbs
+    this.age = 0;
+    this.mossCover = 0; // 0 to 1
+    this.ferns = [];
+    this.nextFernIndex = 2;
+  }
+  get endX() { return this.points[this.points.length - 1].x; }
+  get endY() { return this.points[this.points.length - 1].y; }
+
+  grow() {
+    if (this.dead) return;
+    this.age++;
+    if (this.senescing || this.completed) return;
+    const step = this.growthSpeed;
+    this.currentLength += step;
+    const grad = sampleLightGradient(this.endX, this.endY);
+    const desired = Math.atan2(Math.sin(this.angle) + grad.dy * 0.85 - 0.04, Math.cos(this.angle) + grad.dx * 1.45);
+    let diff = desired - this.angle;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    this.angle += diff * 0.045 + Math.sin(this.currentLength * 0.045 + this.wobblePhase) * 0.018;
+    this.points.push({ x: this.endX + Math.cos(this.angle) * step, y: this.endY + Math.sin(this.angle) * step });
+    if (this.currentLength >= this.targetLength) { this.completed = true; this.spawn(); }
+  }
+
+  spawn() {
+    if (this.spawned || this.dead || this.senescing) return;
+    this.spawned = true;
+    const light = sampleLight(this.endX, this.endY);
+    if (this.gen >= MAX_GENERATION) { this.hasFoliage = true; return; }
+    const nextLen = this.targetLength * (0.74 + Math.random() * 0.1) * (light > 0.55 ? 1.15 : 0.85);
+    const spread = (0.38 + Math.random() * 0.18) * (this.isLeader ? 1.05 : 0.92);
+    if (this.gen < 5 && light > 0.42) {
+      const leader = new Branch(this.endX, this.endY, this.angle + (Math.random() - 0.5) * 0.12, nextLen * 1.08, this.gen + 1, this, true);
+      this.children.push(leader);
+      branches.push(leader);
+    }
+    const left = new Branch(this.endX, this.endY, this.angle - spread, nextLen * 0.82, this.gen + 1, this, false);
+    const right = new Branch(this.endX, this.endY, this.angle + spread, nextLen * 0.82, this.gen + 1, this, false);
+    this.children.push(left, right);
+    branches.push(left, right);
+  }
+
+  evaluateCladoptosis() {
+    if (this.dead || this.gen === 0) return;
+    if (this.spawned && this.children.length > 0 && this.children.every(c => c.dead)) this.senescing = true;
+    if (!this.senescing && this.gen >= 2 && (!this.spawned || this.children.every(c => c.dead))) {
+      const threshold = 0.24 + parseFloat(pruneInput.value) * 0.26;
+      this.carbonBalance = Math.max(-0.5, Math.min(1.5, this.carbonBalance + (sampleLight(this.endX, this.endY) - threshold) * 0.035));
+      if (this.carbonBalance <= 0) { this.senescing = true; this.hasFoliage = false; }
+    }
+    if (this.senescing) {
+      this.senescenceProgress += 0.025;
+      if (this.senescenceProgress >= 1) {
+        this.dead = true; this.hasFoliage = false;
+        shedTwigs.push({
+          points: this.points.map(p => ({ ...p })),
+          offsetX: 0, offsetY: 0, vy: 0.6 + Math.random() * 0.6, vx: (Math.random() - 0.5) * 0.5,
+          rot: 0, vrot: (Math.random() - 0.5) * 0.03, alpha: 0.85, width: Math.max(0.8, this.radius * 1.4)
+        });
+      }
+    }
+  }
+
+  updateEpiphytes() {
+    if (this.dead || this.senescing || this.points.length < 4) return;
+    const moisture = parseFloat(epiphyteInput.value);
+    if (moisture <= 0.02) {
+      this.mossCover = Math.max(0, this.mossCover - 0.01);
+      return;
+    }
+
+    // Epiphytes favor thicker, older limbs (gen <= 4) with horizontal bark surfaces that trap moisture & litter
+    const dx = this.endX - this.x;
+    const dy = this.endY - this.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const horizontality = Math.abs(dx) / len; // 1 = horizontal, 0 = vertical
+    const barkMaturity = Math.max(0, (this.radius - 1.35) / 4.5);
+
+    if (this.gen <= 4 && barkMaturity > 0.05 && this.age > 55) {
+      const suitability = (0.32 + 0.68 * horizontality) * Math.min(1.4, barkMaturity) * moisture;
+      if (suitability > 0.14) {
+        this.mossCover = Math.min(1, this.mossCover + 0.0035 * suitability);
+      }
+    }
+
+    // Licorice ferns (Polypodium glycyrrhiza) sprout from deep moss mats on horizontal scaffold limbs
+    if (this.mossCover > 0.48 && horizontality > 0.35 && this.ferns.length < Math.floor(this.points.length / 6)) {
+      if (Math.random() < 0.018 * moisture * this.mossCover) {
+        const idx = 2 + Math.floor(Math.random() * (this.points.length - 4));
+        const tooClose = this.ferns.some(f => Math.abs(f.idx - idx) < 4);
+        if (!tooClose) {
+          this.ferns.push({
+            idx,
+            size: 0,
+            maxSize: (11 + Math.random() * 11) * (0.65 + 0.55 * horizontality) * (0.7 + 0.4 * moisture),
+            lean: (Math.random() - 0.5) * 0.55,
+            arch: 0.25 + Math.random() * 0.35,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+    }
+
+    for (let i = 0; i < this.ferns.length; i++) {
+      if (this.ferns[i].size < this.ferns[i].maxSize) {
+        this.ferns[i].size += 0.08 * moisture;
+      }
+    }
+  }
+
+  computePipeArea() {
+    if (this.dead) { this.radius = 0; this.tipRadius = 0; return 0; }
+    const living = this.children.filter(c => !c.dead);
+    if (living.length === 0) {
+      const g = Math.min(1, this.currentLength / Math.max(1, this.targetLength));
+      const area = Math.pow(UNIT_PIPE_RADIUS * (this.hasFoliage ? 1.25 : 0.85), 2) * (0.4 + 0.6 * g);
+      this.tipRadius = Math.sqrt(area) * 0.72;
+      this.radius = Math.sqrt(area);
+      return area;
+    }
+    let sumArea = 0;
+    for (let i = 0; i < living.length; i++) sumArea += living[i].computePipeArea();
+    const basalArea = sumArea * 1.06;
+    this.tipRadius = Math.sqrt(sumArea);
+    this.radius = Math.sqrt(basalArea);
+    return basalArea;
+  }
+
+  draw() {
+    if (this.dead || this.points.length < 2) return;
+    const baseW = Math.min(34, this.radius * 2.1), tipW = Math.min(30, this.tipRadius * 2.0);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const color = this.senescing ? '#9e5b36' : (this.gen <= 2 ? '#22201c' : '#35312b');
+
+    for (let i = 0; i < this.points.length - 1; i++) {
+      const t = i / (this.points.length - 1);
+      const segW = Math.max(0.65, baseW * (1 - t) + tipW * t);
+      ctx.beginPath();
+      ctx.moveTo(this.points[i].x, this.points[i].y);
+      ctx.lineTo(this.points[i + 1].x, this.points[i + 1].y);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = segW;
+      ctx.stroke();
+    }
+
+    // Render epiphytic moss cushions & draping moss strands along the upper/lower bark edge
+    if (showEpiphytesInput.checked && !this.senescing && this.mossCover > 0.03) {
+      this.drawEpiphytes(baseW, tipW);
+    }
+
+    if (this.hasFoliage && !this.senescing && showLeavesInput.checked) {
+      drawMapleLeaf(this.endX, this.endY, this.angle);
+    }
+  }
+
+  drawEpiphytes(baseW, tipW) {
+    const activeLimit = Math.floor((this.points.length - 1) * Math.min(1, this.mossCover * 1.15));
+    for (let i = 1; i < activeLimit; i++) {
+      const p0 = this.points[i];
+      const p1 = this.points[i + 1];
+      const t = i / (this.points.length - 1);
+      const segW = baseW * (1 - t) + tipW * t;
+
+      // Upper dorsal moss mat (thickest on horizontal limbs)
+      const dx = p1.x - p0.x;
+      const dy = p1.y - p0.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const horiz = Math.abs(dx) / len;
+      const matThickness = Math.max(1.2, (segW * 0.34 + 2.2) * this.mossCover * (0.35 + 0.65 * horiz));
+
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y - segW * 0.35);
+      ctx.lineTo(p1.x, p1.y - segW * 0.35);
+      ctx.strokeStyle = 'rgba(90, 122, 66, 0.78)';
+      ctx.lineWidth = matThickness;
+      ctx.stroke();
+
+      // Occasional dangling clubmoss / Selaginella festoon on mature horizontal boughs
+      if (horiz > 0.65 && this.mossCover > 0.55 && i % 5 === 0) {
+        const sway = Math.sin(simTick * 0.025 + i) * 1.4;
+        const dropLen = (4 + (i % 3) * 2.5) * this.mossCover;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y + segW * 0.3);
+        ctx.quadraticCurveTo(p0.x + sway * 0.5, p0.y + segW * 0.3 + dropLen * 0.5, p0.x + sway, p0.y + segW * 0.3 + dropLen);
+        ctx.strokeStyle = 'rgba(104, 134, 76, 0.62)';
+        ctx.lineWidth = 1.0;
+        ctx.stroke();
+      }
+    }
+
+    // Draw pinnate licorice fern fronds arching out of the moss mat
+    for (let f = 0; f < this.ferns.length; f++) {
+      const fern = this.ferns[f];
+      if (fern.idx >= this.points.length) continue;
+      const pt = this.points[fern.idx];
+      const t = fern.idx / (this.points.length - 1);
+      const segW = baseW * (1 - t) + tipW * t;
+      drawLicoriceFern(pt.x, pt.y - segW * 0.42, fern);
+    }
+  }
+}
+
+function drawLicoriceFern(x, y, fern) {
+  if (fern.size < 1.5) return;
+  const sway = Math.sin(simTick * 0.03 + fern.phase) * 0.05;
+  const angle = -Math.PI / 2 + fern.lean + sway;
+  const len = fern.size;
+
+  ctx.save();
+  ctx.translate(x, y);
+
+  // Arching rachis (central frond stem)
+  const tipX = Math.cos(angle) * len + Math.sign(fern.lean || 1) * len * fern.arch * 0.45;
+  const tipY = Math.sin(angle) * len + len * fern.arch * 0.25;
+  const ctrlX = Math.cos(angle) * len * 0.55;
+  const ctrlY = Math.sin(angle) * len * 0.55 - len * 0.12;
+
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+  ctx.strokeStyle = 'rgba(62, 107, 53, 0.88)';
+  ctx.lineWidth = 0.95;
+  ctx.stroke();
+
+  // Alternating pinnae (leaflets) along the rachis
+  const pairs = Math.max(3, Math.floor(len / 3.2));
+  for (let p = 1; p <= pairs; p++) {
+    const u = p / (pairs + 0.5);
+    const inv = 1 - u;
+    const rx = inv * inv * 0 + 2 * inv * u * ctrlX + u * u * tipX;
+    const ry = inv * inv * 0 + 2 * inv * u * ctrlY + u * u * tipY;
+    const pinnaLen = Math.sin(u * Math.PI) * (len * 0.26);
+
+    ctx.beginPath();
+    ctx.moveTo(rx - pinnaLen, ry - pinnaLen * 0.25);
+    ctx.lineTo(rx + pinnaLen, ry - pinnaLen * 0.25);
+    ctx.strokeStyle = 'rgba(62, 107, 53, 0.82)';
+    ctx.lineWidth = 0.85;
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+function drawMapleLeaf(x, y, angle) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle + Math.PI / 2);
+  ctx.scale(0.88, 0.88);
+  ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.lineTo(0, -5); ctx.lineTo(-8, -7); ctx.lineTo(-4, -10);
+  ctx.lineTo(-11, -15); ctx.lineTo(-4, -16); ctx.lineTo(0, -24); ctx.lineTo(4, -16);
+  ctx.lineTo(11, -15); ctx.lineTo(4, -10); ctx.lineTo(8, -7); ctx.lineTo(0, -5);
+  ctx.strokeStyle = 'rgba(61, 90, 60, 0.78)';
+  ctx.fillStyle = 'rgba(116, 152, 104, 0.16)';
+  ctx.lineWidth = 0.9;
+  ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+function updateAndDrawShedTwigs() {
+  for (let i = shedTwigs.length - 1; i >= 0; i--) {
+    const t = shedTwigs[i];
+    t.vy += 0.04; t.rot += t.vrot; t.alpha -= 0.008;
+    t.offsetX += t.vx; t.offsetY += t.vy;
+    const anchor = t.points[0], curY = anchor.y + t.offsetY;
+    if (t.alpha <= 0 || curY > height - 24) { shedTwigs.splice(i, 1); continue; }
+    ctx.save();
+    ctx.translate(anchor.x + t.offsetX, curY);
+    ctx.rotate(t.rot);
+    ctx.beginPath();
+    for (let j = 0; j < t.points.length; j++) {
+      const px = t.points[j].x - anchor.x, py = t.points[j].y - anchor.y;
+      if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = `rgba(158, 91, 54, ${t.alpha})`;
+    ctx.lineWidth = t.width; ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawCanopyGapOverlay() {
+  if (!showCanopyInput.checked) return;
+  const cx = parseFloat(gapInput.value) * width, span = width * 0.22;
+  const grad = ctx.createLinearGradient(0, 0, 0, height * 0.78);
+  grad.addColorStop(0, 'rgba(232, 224, 190, 0.42)');
+  grad.addColorStop(1, 'rgba(232, 224, 190, 0.0)');
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(cx - span * 0.7, 0); ctx.lineTo(cx + span * 0.7, 0);
+  ctx.lineTo(cx + span * 1.45, height * 0.78); ctx.lineTo(cx - span * 1.45, height * 0.78);
+  ctx.closePath();
+  ctx.fillStyle = grad; ctx.fill();
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(cx - span * 0.7, 14); ctx.lineTo(cx + span * 0.7, 14);
+  ctx.strokeStyle = 'rgba(108, 103, 93, 0.45)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.restore();
+}
+
+function initTree() {
+  branches = []; shedTwigs = []; simTick = 0;
+  updateLightField();
+  branches.push(new Branch(width * 0.45, height - 30, -Math.PI / 2, Math.min(height * 0.21, 140), 0, null, true));
+}
+
+function animate() {
+  if (!paused) {
+    simTick++;
+    ctx.clearRect(0, 0, width, height);
+    drawCanopyGapOverlay();
+    ctx.beginPath(); ctx.moveTo(width * 0.15, height - 30); ctx.lineTo(width * 0.85, height - 30);
+    ctx.strokeStyle = '#c8c1b2'; ctx.lineWidth = 1; ctx.stroke();
+
+    if (simTick % 4 === 0) updateLightField();
+    const len = branches.length;
+    for (let i = 0; i < len; i++) branches[i].grow();
+    if (simTick % 3 === 0) {
+      for (let i = branches.length - 1; i >= 0; i--) branches[i].evaluateCladoptosis();
+    }
+    if (branches.length > 0) branches[0].computePipeArea();
+    for (let i = 0; i < branches.length; i++) {
+      branches[i].updateEpiphytes();
+      branches[i].draw();
+    }
+    updateAndDrawShedTwigs();
+  }
+  requestAnimationFrame(animate);
+}
+
+pauseBtn.addEventListener('click', () => { paused = !paused; pauseBtn.textContent = paused ? 'Resume' : 'Pause'; });
+regrowBtn.addEventListener('click', () => { paused = false; pauseBtn.textContent = 'Pause'; initTree(); });
+
+resize();
+initTree();
+animate();
+</script>
+</body>
+</html>
