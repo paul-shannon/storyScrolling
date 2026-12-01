@@ -7,7 +7,7 @@ scenes:
     id: title
     heading: Branch and Bone
     subheading: |-
-         Lessons from a small forest
+         Stories from a small forest
     media:
       - video: media/peninsula-drone-loop.mp4
         controls: false
@@ -43,9 +43,43 @@ scenes:
       - text: text/kansas-forest-green-world.html
 
   - layout: reading
-    id: livingInTwoWorlds
+    id: learnOfTheGreenWorld
     steps:
-      - text: text/commonSense.html
+      - text: text/learnOfTheGreenWorld.html
+
+  - layout: split
+    id: understandingVsKnowledge
+    media: {img:  media/hazelnutBranch-resized.webp}
+    steps:
+      - text: text/understanding-1.html
+
+  - layout: overlay
+    id: ps2
+    mode: stepper     # Back / Next buttons instead of scrolling through the steps
+    more: {page: ps2-furtherDiscussion, label: "Further discussion"}
+    media:
+      ngl:
+        structure: stage/pdb/1s5l.pdb   # rcsb://1S5L              # or a URL / local path to a .pdb or .cif file
+        background: "#f6f3ea"
+        components:
+          - {name: A.cartoon,     selection: ":A",          representation: cartoon,    colorScheme: residueIndex, visible: true}
+          - {name: A.ballStick,   selection: ":A",          representation: ball+stick, colorScheme: residueIndex, visible: false}
+          - {name: OEC.spacefill, selection: "OEC AND :A",  representation: spacefill,  colorScheme: element,      visible: true}
+          - {name: OEC.line,      selection: "OEC AND :A",  representation: ball+stick, colorScheme: element,      visible: true}
+          - {name: CLA.348, selection: "[CLA] AND 348 AND :A", representation: ball+stick, colorScheme: element, visible: true}
+          - {name: CLA.349, selection: "[CLA] AND 349 AND :A", representation: ball+stick, colorScheme: element, visible: true}
+          - {name: CLA.350, selection: "[CLA] AND 350 AND :A", representation: ball+stick, colorScheme: element, visible: true}
+          - {name: CLA.352, selection: "[CLA] AND 352 AND :A", representation: ball+stick, colorScheme: element, visible: true}
+        alt: "Interactive 3D model of Photosystem II (PDB 1S5L), with the oxygen-evolving complex at its edge"
+    steps:
+      - text: text/ps2-0.html
+        view: {only: [A.cartoon, OEC.spacefill, CLA.348, CLA.349, CLA.350, CLA.352], center: ":A", spin: true}
+      - text: text/ps2-1.html
+        view: {only: [OEC.spacefill], center: "OEC AND :A", spin: true}
+      - text: text/ps2-2.html
+        view: {only: [OEC.line], center: "OEC AND :A", spin: true}
+      - text: text/ps2-3.html
+        view: {only: [A.cartoon, OEC.line, CLA.348, CLA.349, CLA.350, CLA.352], center: ":A", spin: true}
 
 
   - layout: overlay
@@ -128,7 +162,7 @@ scenes:
         background: "#f6f3ea"
         parts:
           - {name: photon, at: [26, 18, 0]}
-          - {name: cla,    at: [0, 0, 0]}
+          - {name: cla,    at: [10, 0, 0]}
     steps:
       - text: text/cla-no-tail.html
         view: {photon: waiting,  cla: ground,  rotate: [90, 0, 0]}
@@ -193,33 +227,6 @@ scenes:
       - {text: text/etc-6.html, view: {step: 6}}
 
 
-  - layout: overlay
-    id: ps2
-    mode: stepper     # Back / Next buttons instead of scrolling through the steps
-    more: {page: ps2-furtherDiscussion, label: "Further discussion"}
-    media:
-      ngl:
-        structure: stage/pdb/1s5l.pdb   # rcsb://1S5L              # or a URL / local path to a .pdb or .cif file
-        background: "#f6f3ea"
-        components:
-          - {name: A.cartoon,     selection: ":A",          representation: cartoon,    colorScheme: residueIndex, visible: true}
-          - {name: A.ballStick,   selection: ":A",          representation: ball+stick, colorScheme: residueIndex, visible: false}
-          - {name: OEC.spacefill, selection: "OEC AND :A",  representation: spacefill,  colorScheme: element,      visible: true}
-          - {name: OEC.line,      selection: "OEC AND :A",  representation: ball+stick, colorScheme: element,      visible: true}
-          - {name: CLA.348, selection: "[CLA] AND 348 AND :A", representation: ball+stick, colorScheme: element, visible: true}
-          - {name: CLA.349, selection: "[CLA] AND 349 AND :A", representation: ball+stick, colorScheme: element, visible: true}
-          - {name: CLA.350, selection: "[CLA] AND 350 AND :A", representation: ball+stick, colorScheme: element, visible: true}
-          - {name: CLA.352, selection: "[CLA] AND 352 AND :A", representation: ball+stick, colorScheme: element, visible: true}
-        alt: "Interactive 3D model of Photosystem II (PDB 1S5L), with the oxygen-evolving complex at its edge"
-    steps:
-      - text: text/ps2-0.html
-        view: {only: [A.cartoon, OEC.spacefill, CLA.348, CLA.349, CLA.350, CLA.352], center: ":A", spin: true}
-      - text: text/ps2-1.html
-        view: {only: [OEC.spacefill], center: "OEC AND :A", spin: true}
-      - text: text/ps2-2.html
-        view: {only: [OEC.line], center: "OEC AND :A", spin: true}
-      - text: text/ps2-3.html
-        view: {only: [A.cartoon, OEC.line, CLA.348, CLA.349, CLA.350, CLA.352], center: ":A", spin: true}
 
   - layout: split
     id: big-trees
