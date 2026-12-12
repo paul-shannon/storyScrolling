@@ -10,13 +10,16 @@ SCENE := $(notdir $(CURDIR))
 PORT  ?= 4441
 
 default:
+	@echo venv
+	@echo media
 	@echo build
 	@echo preview
 
-
-
 .PHONY: media preview clean
 media: $(MEDIA)
+
+venv:
+	@echo source /Users/paul/github/slexil2/py3119slexil/bin/activate
 
 preview: media
 	cd $(ROOT) && python3 build.py site.yaml --scene $(SCENE)
