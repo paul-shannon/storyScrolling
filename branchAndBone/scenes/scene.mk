@@ -12,10 +12,11 @@ PORT  ?= 4441
 default:
 	@echo venv
 	@echo media
+	@echo media-clean
 	@echo build
 	@echo preview
 
-.PHONY: media preview clean
+.PHONY: media preview media-clean
 media: $(MEDIA)
 
 venv:
@@ -32,5 +33,5 @@ build:
 view: 
 	open http://localhost:$(PORT)/preview/$(SCENE)/
 
-clean:
+media-clean:
 	rm -f $(MEDIA)
