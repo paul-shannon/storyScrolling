@@ -2,7 +2,8 @@
 #   make            build this scene's media (if it builds any) from source/
 #   make preview    build this scene alone as a page, in preview/<scene>/ at the top of the site folder
 #   make clean      delete the media this scene builds (MEDIA), so the next make rebuilds them
-# A scene that builds media lists them in MEDIA *before* `include ../scene.mk`, then gives the rules.
+# A scene that builds media lists them in MEDIA *before* `include ../scene.mk`, then gives the rules;
+# its own assembly scripts go in utils/, its raw inputs in source/.
 
 ROOT  := ../..
 SCENE := $(notdir $(CURDIR))

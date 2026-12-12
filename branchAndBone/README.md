@@ -10,12 +10,13 @@ scenes/<id>/           one scene each
   scene.yaml             layout, media, steps (paths relative to this folder)
   text/  media/          its words and its pictures / videos
   source/                raw inputs, for scenes whose media are built
+  utils/                 the scripts that assemble this scene's media from source/
   makefile               make = build media from source/;  make preview = this scene alone
 scenes/scene.mk        the shared part of every scene's makefile
 background/            deep-dive pages, reached by a scene's  more:  link
 engine/                template.html.j2, story.css, story.js, *-scene.js
 stage/                 shared molecule library (stage/*.js, stage/pdb/) used by several scenes
-tools/                 media scripts (tour-to-branch.sh, make-loop.sh, ...)
+tools/                 media scripts not tied to one scene (make-loop.sh, makeShortLoop.sh, ...)
 build.py               builds the site into site/ (pages + engine + only the media they use)
 unsorted/              text, media and old files no scene or page uses (kept, out of the way)
 ```
