@@ -1,0 +1,6 @@
+layout: overlay
+fallback: "linear-gradient(180deg, #2a1b33, #120d18)"
+media: {img: media/mitochondria.webp, alt: "Illustration accompanying the passage on mitochondrial membranes"}
+steps:
+  - text: text/mitochondria.md
+    note: Nick Lane, Transformer - The Deep Chemistry of Life and Death, p. 66.

@@ -1,0 +1,14 @@
+# the electron transport chain: one card per step; scrolling moves the charge (see etc-scene.js)
+layout: overlay
+media:
+  alt: "Animated 3D model of the electron transport chain, from a photon striking chlorophyll to Photosystem I"
+  ngl: {kind: etc, background: "#f6f3ea"}
+mode: stepper     # Back / Next buttons instead of scrolling through the steps
+steps:
+  - {text: text/etc-0.html, view: {step: 0}}
+  - {text: text/etc-1.html, view: {step: 1}}
+  - {text: text/etc-2.html, view: {step: 2}}
+  - {text: text/etc-3.html, view: {step: 3}}
+  - {text: text/etc-4.html, view: {step: 4}}
+  - {text: text/etc-5.html, view: {step: 5}}
+  - {text: text/etc-6.html, view: {step: 6}}

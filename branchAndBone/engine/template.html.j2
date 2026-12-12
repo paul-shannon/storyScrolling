@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="story.css">
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+{% if tabs|length > 1 or back %}<nav class="tabs" aria-label="Sections of this story">{% if back %}<a class="back" href="{{ back.href }}">&larr; {{ back.label }}</a>{% endif %}{% for t in tabs %}<a href="{{ t.href }}"{% if t.href == current %} aria-current="page"{% endif %}>{{ t.label }}</a>{% endfor %}</nav>{% endif %}
+{% macro media_html(m) -%}
+  {%- if m.ok -%}
+    {%- if m.video -%}<video{% if m.controls %} controls{% if m.muted %} muted{% endif %}{% if m.loop %} loop{% endif %}{% else %} muted{% if m.loop is not sameas false %} loop{% endif %}{% endif %} playsinline preload="metadata"{% if m.poster %} poster="{{ m.poster }}"{% endif %} aria-label="{{ m.alt }}"><source src="{{ m.video }}"></video>
+    {%- elif m.img -%}<img src="{{ m.img }}" alt="{{ m.alt }}" loading="lazy"{% if m.fit or m.kenburns %} class="{% if m.fit %}fit-{{ m.fit }}{% endif %}{% if m.kenburns %} kb{% endif %}"{% endif %}{% if m.kenburns %} data-kb='{{ m.kenburns|tojson }}'{% endif %}>
+    {%- elif m.ngl -%}<div class="ngl-stage" role="img" aria-label="{{ m.alt }}" data-ngl='{{ m.ngl|tojson }}'></div>
+    {%- elif m.youtube -%}<iframe src="https://www.youtube.com/embed/{{ m.youtube }}?rel=0{% if m.start %}&amp;start={{ m.start }}{% endif %}{% if m.end %}&amp;end={{ m.end }}{% endif %}" title="{{ m.alt or 'Video' }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    {%- endif -%}
+  {%- endif -%}
+{%- endmacro %}
+{% macro more_html(sc) -%}
+  {%- if sc.more %}<p class="more"><a href="{{ sc.more.href }}">{{ sc.more.label }} &rarr;</a></p>{% endif -%}
+{%- endmacro %}
+<main>
+{% if lede %}<header class="lede">{% if lede.label %}<p class="label">{{ lede.label }}</p>{% endif %}<p>{{ lede.text|br }}</p></header>
+{% endif %}{% for sc in scenes %}
+{%- if sc.layout == 'full' %}
+<section class="scene full" id="{{ sc.id }}" style="{{ sc.style }}">
+  <div class="pin-media">{% for m in sc.medias %}{{ media_html(m) }}{% endfor %}</div>
+  <div class="full-text">{% if sc.heading %}<h1>{{ sc.heading|br }}</h1>{% endif %}{% if sc.subheading %}<p>{{ sc.subheading|br }}</p>{% endif %}{{ more_html(sc) }}</div>
+</section>
+{%- elif sc.layout == 'overlay' %}
+<section class="scene overlay{% if sc.has_ngl %} has-ngl{% endif %}{% if sc.stepper %} stepper{% endif %}" id="{{ sc.id }}" style="{{ sc.style }}">
+  <div class="pin-media">{% for m in sc.medias %}{{ media_html(m) }}{% endfor %}</div>
+  <div class="steps">
+    {%- for s in sc.steps %}
+    <article class="step card"{% if s.view %} data-view='{{ s.view|tojson }}'{% endif %}>{{ s.html|safe }}{% if s.note %}<p class="note">{{ s.note|br }}</p>{% endif %}{% if loop.last %}{{ more_html(sc) }}{% endif %}</article>
+    {%- endfor %}
+    {%- if sc.stepper %}
+    <div class="controls" role="group" aria-label="Steps of this animation">
+      <button type="button" class="prev" aria-label="Previous step">&#8249; Back</button>
+      <span class="dots">{% for s in sc.steps %}<button type="button" class="dot" aria-label="Step {{ loop.index }} of {{ sc.steps|length }}"></button>{% endfor %}</span>
+      <button type="button" class="next" aria-label="Next step">Next &#8250;</button>
+    </div>
+    {%- endif %}
+  </div>
+</section>
+{%- elif sc.layout == 'split' %}
+<section class="scene split" id="{{ sc.id }}">
+  <div class="pin-media">{% for m in sc.medias %}{{ media_html(m) }}{% endfor %}</div>
+  <div class="col">
+    {%- for s in sc.steps %}
+    <article class="step"{% if s.view %} data-view='{{ s.view|tojson }}'{% endif %}>{{ s.html|safe }}{% if s.note %}<p class="note">{{ s.note|br }}</p>{% endif %}{% if loop.last %}{{ more_html(sc) }}{% endif %}</article>
+    {%- endfor %}
+  </div>
+</section>
+{%- else %}
+<section class="scene reading" id="{{ sc.id }}">
+  <div class="col">
+    {%- for s in sc.steps %}
+    <article class="step"{% if s.view %} data-view='{{ s.view|tojson }}'{% endif %}>{{ s.html|safe }}{% if s.note %}<p class="note">{{ s.note|br }}</p>{% endif %}{% if loop.last %}{{ more_html(sc) }}{% endif %}</article>
+    {%- endfor %}
+  </div>
+</section>
+{%- endif %}
+{% endfor %}
+</main>
+{% if uses_ngl %}<script src="https://cdn.jsdelivr.net/npm/ngl@2.4.0/dist/ngl.js"></script>
+{% endif %}{% if uses_stage %}<script src="energy-levels.js"></script>
+<script src="ngl-scene.js"></script>
+{% if uses_etc %}<script src="etc-scene.js"></script>
+{% endif %}{% if uses_parts %}<script src="parts-scene.js"></script>
+{% endif %}{% if uses_tableau %}<script src="tableau-scene.js"></script>
+{% endif %}{% endif %}<script src="story.js"></script>
+</body>
+</html>

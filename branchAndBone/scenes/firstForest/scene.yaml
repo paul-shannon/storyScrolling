@@ -1,0 +1,10 @@
+layout: overlay
+lead: 30      # photo alone on screen for ~90vh of scrolling before the text arrives
+trail: 70     # photo alone again after the text passes    fallback: "linear-gradient(180deg, #1b2a3a, #0f1a14)"
+media:
+  img: media/missouri-forest-with-small-stream.webp
+  alt: "Kansas forest"
+  fit: contain                     # the whole photo, with margins left and right (the default, cover, fills the screen and crops)
+  kenburns: {x: 50, y: 75, zoom: 2, seconds: 5}   # slow zoom toward 50% across, 65% down the photo
+steps:
+  - text: text/kansas-forest-green-world.html

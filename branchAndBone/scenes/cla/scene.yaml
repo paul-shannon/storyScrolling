@@ -1,0 +1,20 @@
+# Chlorophyll a alone, from the YAML only (ngl-scene.js): rotate, a ring that lights up, and the energy-level diagram.
+# The next scene, claLight, is the same story with a photon that flies in; keep whichever you prefer.
+layout: overlay
+media:
+  ngl:
+    structure: stage/pdb/cla-no-tail.pdb
+    background: "#f6f3ea"
+    components:
+      - {name: CLA.348, selection: "[CLA] AND 348 AND :A", representation: ball+stick, colorScheme: element, visible: true}
+      # the conjugated ring, drawn as flat yellow spheres; shown only while the ring is excited
+      - {name: CLA.ring, selection: "[CLA] AND 348 AND :A AND (.CHA OR .CHB OR .CHC OR .CHD OR .NA OR .NB OR .NC OR .ND OR .C1A OR .C2A OR .C3A OR .C4A OR .C1B OR .C2B OR .C3B OR .C4B OR .C1C OR .C2C OR .C3C OR .C4C OR .C1D OR .C2D OR .C3D OR .C4D)", representation: spacefill, color: "#ffee22", visible: false}
+steps:
+  - text: text/cla-no-tail.html
+    view: {only: [CLA.348], center: ":A", spin: true}
+  - text: text/cla-delocalized.html
+    view: {only: [CLA.348], center: ":A", spin: false, rotate: [90, 0, 0], levels: ground}
+  - text: text/cla-light.html
+    view: {only: [CLA.348, CLA.ring], center: ":A", rotate: [90, 0, 0], levels: excited}
+  - text: text/cla-dissipate.html
+    view: {only: [CLA.348], center: ":A", rotate: [90, 0, 0], levels: relaxed}

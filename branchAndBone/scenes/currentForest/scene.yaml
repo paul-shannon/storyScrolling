@@ -1,0 +1,13 @@
+layout: overlay
+lead: 90      # photo alone on screen for ~90vh of scrolling before the text arrives
+trail: 70     # photo alone again after the text passes    fallback: "linear-gradient(180deg, #1b2a3a, #0f1a14)"
+fallback: "linear-gradient(180deg, #1b2a3a, #0f1a14)"
+#    media: {img: media/hatcheryTrail-healthy.jpeg, alt: "Seward Forest with hazelnuts"}   # drop your own photo here
+media: 
+  - video: media/forestTour-fast.mp4
+    controls: false
+    muted: true
+    loop: true
+    alt: "A video tour of the forest"
+steps:
+  - text: text/intro-seward.html

@@ -1,0 +1,5 @@
+layout: split
+fallback: "linear-gradient(180deg, #1b2a3a, #0f1a14)"
+media: {img: media/branchingPatternExample.jpeg, alt: "branching patternst"}
+steps:
+  - text: text/branchingPatterns.html

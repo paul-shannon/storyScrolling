@@ -1,0 +1,8 @@
+# From the forest to the molecule: tour > push-in on the fir > branch tip > blur > Photosystem II (still).
+# Built by this folder's makefile; the ps2 scene that follows starts from the same view of the molecule.
+layout: full
+fallback: "#f6f3ea"
+media:
+  - video: media/branch-intro.mp4
+    loop: false       # play once and stop on the molecule
+    alt: "From the forest, into a Douglas-fir branch, down to the Photosystem II molecule"

@@ -1,0 +1,10 @@
+layout: full
+heading: Branch and Bone
+subheading: |-
+     Stories from a small forest
+media:
+  - video: media/peninsula-drone-loop.mp4
+    controls: false
+    muted: true
+    loop: true
+    alt: "Video of the mature Douglas-fir"

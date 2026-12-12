@@ -1,0 +1,9 @@
+layout: overlay
+media:
+  - video: https://sewardpark.org/wp-content/uploads/2025/03/bigTree-7.mov
+    controls: false
+    muted: true
+    loop: true
+    alt: "Video of the mature Douglas-fir"
+steps:
+  - text: text/big-trees.html

@@ -2,21 +2,6 @@ title: Branch and Bone, backstory
 tab: Backstory
 output: backstory.html
 scenes:
-  - layout: full
-    id: title
-    fallback: "linear-gradient(160deg, #2a2418, #4a3a22)"
-    heading: Backstory
-    subheading: |-
-      History and Theory
-
-  - layout: split
-    id: felicitousFalsehoods
-    heading: Cartoons - Felicitous Falsehoods
-    media: {img: media/nixon-pinnochio.jpg, alt: "Descartes in Stove-heated Room"}
-    steps:
-      - text: text/cartoons.html
-
-#  - layout: reading
-#    id: livingInTwoWorlds
-#    steps:
-#      - text: text/backstory-1.html
+  - backstory-title
+  - felicitousFalsehoods
+# - livingInTwoWorlds

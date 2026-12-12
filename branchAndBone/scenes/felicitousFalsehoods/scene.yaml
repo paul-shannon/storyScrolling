@@ -1,0 +1,5 @@
+layout: split
+heading: Cartoons - Felicitous Falsehoods
+media: {img: media/nixon-pinnochio.jpg, alt: "Descartes in Stove-heated Room"}
+steps:
+  - text: text/cartoons.html

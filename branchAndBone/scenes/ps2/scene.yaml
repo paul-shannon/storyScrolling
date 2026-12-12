@@ -1,0 +1,26 @@
+layout: overlay
+mode: stepper     # Back / Next buttons instead of scrolling through the steps
+more: {page: ps2-furtherDiscussion, label: "Further discussion"}
+media:
+  ngl:
+    structure: stage/pdb/1s5l.pdb   # rcsb://1S5L              # or a URL / local path to a .pdb or .cif file
+    background: "#f6f3ea"
+    components:
+      - {name: A.cartoon,     selection: ":A",          representation: cartoon,    colorScheme: residueIndex, visible: true}
+      - {name: A.ballStick,   selection: ":A",          representation: ball+stick, colorScheme: residueIndex, visible: false}
+      - {name: OEC.spacefill, selection: "OEC AND :A",  representation: spacefill,  colorScheme: element,      visible: true}
+      - {name: OEC.line,      selection: "OEC AND :A",  representation: ball+stick, colorScheme: element,      visible: true}
+      - {name: CLA.348, selection: "[CLA] AND 348 AND :A", representation: ball+stick, colorScheme: element, visible: true}
+      - {name: CLA.349, selection: "[CLA] AND 349 AND :A", representation: ball+stick, colorScheme: element, visible: true}
+      - {name: CLA.350, selection: "[CLA] AND 350 AND :A", representation: ball+stick, colorScheme: element, visible: true}
+      - {name: CLA.352, selection: "[CLA] AND 352 AND :A", representation: ball+stick, colorScheme: element, visible: true}
+    alt: "Interactive 3D model of Photosystem II (PDB 1S5L), with the oxygen-evolving complex at its edge"
+steps:
+  - text: text/ps2-0.html
+    view: {only: [A.cartoon, OEC.spacefill, CLA.348, CLA.349, CLA.350, CLA.352], center: ":A", spin: true}
+  - text: text/ps2-1.html
+    view: {only: [OEC.spacefill], center: "OEC AND :A", spin: true}
+  - text: text/ps2-2.html
+    view: {only: [OEC.line], center: "OEC AND :A", spin: true}
+  - text: text/ps2-3.html
+    view: {only: [A.cartoon, OEC.line, CLA.348, CLA.349, CLA.350, CLA.352], center: ":A", spin: true}

@@ -1,0 +1,4 @@
+layout: split
+media: {img:  media/hazelnutBranch-resized.webp}
+steps:
+  - text: text/understanding-1.html

@@ -1,0 +1,4 @@
+layout: reading
+more: {page: bike-furtherDiscussion, label: "Further discussion"}
+steps:
+  - text: text/onTheBike.html

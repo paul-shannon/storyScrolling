@@ -1,0 +1,20 @@
+# The same story with a photon (stage/photon.js) that flies in, using the molecule classes (parts-scene.js).
+layout: overlay
+mode: stepper     # Back / Next buttons instead of scrolling through the steps
+media:
+  alt: "Chlorophyll a absorbs a photon: an electron rises to a higher energy level, then the energy is lost as heat"
+  ngl:
+    kind: parts
+    background: "#f6f3ea"
+    parts:
+      - {name: photon, at: [26, 18, 0]}
+      - {name: cla,    at: [10, 0, 0]}
+steps:
+  - text: text/cla-no-tail.html
+    view: {photon: waiting,  cla: ground,  rotate: [90, 0, 0]}
+  - text: text/cla-delocalized.html
+    view: {photon: waiting,  cla: ground,  rotate: [90, 0, 0], levels: ground}
+  - text: text/cla-light.html
+    view: {photon: absorbed, cla: excited, rotate: [90, 0, 0], levels: excited}
+  - text: text/cla-dissipate.html
+    view: {photon: absorbed, cla: relaxed, rotate: [90, 0, 0], levels: relaxed}

@@ -1,0 +1,7 @@
+layout: overlay
+lead: 90      # photo alone on screen for ~90vh of scrolling before the text arrives
+trail: 70     # photo alone again after the text passes    fallback: "linear-gradient(180deg, #1b2a3a, #0f1a14)"
+fallback: "linear-gradient(180deg, #1b2a3a, #0f1a14)"
+media: {img: media/ivyInfestation.jpg, alt: "ivy infestation"}
+steps:
+  - text: text/ivyInfestation.html
