@@ -14,7 +14,8 @@ default:
 	@echo media
 	@echo media-clean
 	@echo build
-	@echo preview
+	@echo view
+#	@echo preview
 
 .PHONY: media preview media-clean
 media: $(MEDIA)
@@ -22,9 +23,9 @@ media: $(MEDIA)
 venv:
 	@echo source /Users/paul/github/slexil2/py3119slexil/bin/activate
 
-preview: media
-	cd $(ROOT) && python3 build.py site.yaml --scene $(SCENE)
-	@echo "view it at http://localhost:$(PORT)/preview/$(SCENE)/   (start the server with: make -C $(ROOT) server)"
+#preview: media
+#	cd $(ROOT) && python3 build.py site.yaml --scene $(SCENE)
+#	@echo "view it at http://localhost:$(PORT)/preview/$(SCENE)/   (start the server with: make -C $(ROOT) server)"
 
 build:
 	cd $(ROOT) && python3 build.py site.yaml --scene $(SCENE)
