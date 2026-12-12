@@ -8,12 +8,25 @@ ROOT  := ../..
 SCENE := $(notdir $(CURDIR))
 PORT  ?= 4441
 
+default:
+	@echo build
+	@echo preview
+
+
+
 .PHONY: media preview clean
 media: $(MEDIA)
 
 preview: media
 	cd $(ROOT) && python3 build.py site.yaml --scene $(SCENE)
 	@echo "view it at http://localhost:$(PORT)/preview/$(SCENE)/   (start the server with: make -C $(ROOT) server)"
+
+build:
+	cd $(ROOT) && python3 build.py site.yaml --scene $(SCENE)
+
+
+view: 
+	open http://localhost:$(PORT)/preview/$(SCENE)/
 
 clean:
 	rm -f $(MEDIA)
