@@ -10,6 +10,6 @@ include ../scene.mk
 
 media/branch-intro.mp4: source/forestTour-fast-dougFirOnly.mp4 source/dougFirBranch.jpeg source/ps2-still.png utils/tour-to-branch.sh
 	mkdir -p media
-	STILL_FOCUS=0.555,0.15 BRANCH_FOCUS=0.54,0.26 BRANCH_ZOOM=2.4 DIVE_FOCUS=0.5415,0.28 \
+	STILL_FOCUS=0.55,0.0 BRANCH_FOCUS=0.54,0.26 BRANCH_ZOOM=2.4 DIVE_FOCUS=0.5415,0.28 \
 	FINAL_IMAGE=source/ps2-still.png \
 	  sh utils/tour-to-branch.sh source/forestTour-fast-dougFirOnly.mp4 source/dougFirBranch.jpeg $@
