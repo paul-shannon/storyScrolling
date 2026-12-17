@@ -18,7 +18,7 @@ default:
 #	@echo preview
 
 .PHONY: media preview media-clean
-media: $(MEDIA)
+media: media-clean $(MEDIA)
 
 venv:
 	@echo source /Users/paul/github/slexil2/py3119slexil/bin/activate
