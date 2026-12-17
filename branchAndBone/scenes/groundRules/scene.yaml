@@ -1,3 +1,6 @@
 layout: reading
+media:
+  - {img: media/earthrise.jpg, alt: "earthrise"}
+  - {img: media/spider-web.webp, alt: "spider web"}
 steps:
-  - text: text/intro.html
+  - text: text/groundRules.html
